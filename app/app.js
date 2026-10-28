@@ -13,7 +13,7 @@
   let currentLessonId = null;
   let currentTab = "vocab";
   let quizAnswers = {};
-  let quizSubmitted = false;
+  let quizResult = null;
 
   const lessonMain = document.getElementById("lessonMain");
   const lessonNav = document.getElementById("lessonNav");
@@ -82,7 +82,7 @@
     currentLessonId = id;
     currentTab = "vocab";
     quizAnswers = {};
-    quizSubmitted = false;
+    quizResult = null;
     renderNav();
     renderLesson();
   }
@@ -253,13 +253,49 @@
       "</div>";
 
     document.getElementById("submitQuizBtn").addEventListener("click", () => gradeQuiz(lesson));
+    lesson.quiz.forEach((q, i) => {
+      const inputs = q.type === "mcq"
+        ? container.querySelectorAll('input[name="q' + i + '"]')
+        : [document.getElementById("fillInput" + i)];
+      inputs.forEach((input) => {
+        if (q.type === "mcq") input.checked = input.value === quizAnswers[i];
+        else input.value = quizAnswers[i] || "";
+        input.addEventListener(q.type === "mcq" ? "change" : "input", () => {
+          quizAnswers[i] = input.value;
+          quizResult = null;
+          renderQuizFeedback(lesson);
+        });
+      });
+    });
+    renderQuizFeedback(lesson);
   }
 
-  function gradeQuiz(lesson) {
-    let correctCount = 0;
+  function normalizeFillAnswer(answer) {
+    // Ignore surrounding whitespace and final sentence punctuation, but keep word spacing.
+    return String(answer).normalize("NFC").trim().replace(/[.!?。！？]+$/u, "").trim();
+  }
+
+  function renderQuizFeedback(lesson) {
     lesson.quiz.forEach((q, i) => {
       const questionEl = document.querySelector('.quiz-question[data-index="' + i + '"]');
       const feedbackEl = document.getElementById("feedback" + i);
+      questionEl.classList.remove("correct", "incorrect");
+      feedbackEl.textContent = "";
+      feedbackEl.className = "quiz-feedback";
+      if (!quizResult) return;
+      const isCorrect = quizResult.correct[i];
+      questionEl.classList.add(isCorrect ? "correct" : "incorrect");
+      feedbackEl.textContent = isCorrect ? "정답입니다! ✓" : "오답입니다. 정답: " + q.answer;
+      feedbackEl.className += isCorrect ? " correct-text" : " incorrect-text";
+    });
+    document.getElementById("quizResult").textContent = quizResult
+      ? "점수: " + quizResult.score + "점 (" + quizResult.correctCount + "/" + lesson.quiz.length + ")" +
+        (quizResult.score >= 80 ? " 🎉 통과!" : "")
+      : "";
+  }
+
+  function gradeQuiz(lesson) {
+    const correct = lesson.quiz.map((q, i) => {
       let userAnswer = "";
 
       if (q.type === "mcq") {
@@ -267,29 +303,19 @@
         userAnswer = checked ? checked.value : "";
       } else {
         const input = document.getElementById("fillInput" + i);
-        userAnswer = input ? input.value.trim() : "";
+        userAnswer = input ? input.value : "";
       }
-
-      const isCorrect =
-        userAnswer.length > 0 &&
-        userAnswer.replace(/\s+/g, "") === String(q.answer).replace(/\s+/g, "");
-
-      questionEl.classList.remove("correct", "incorrect");
-      if (isCorrect) {
-        correctCount++;
-        questionEl.classList.add("correct");
-        feedbackEl.textContent = "정답입니다! ✓";
-        feedbackEl.className = "quiz-feedback correct-text";
-      } else {
-        questionEl.classList.add("incorrect");
-        feedbackEl.textContent = "오답입니다. 정답: " + q.answer;
-        feedbackEl.className = "quiz-feedback incorrect-text";
-      }
+      quizAnswers[i] = userAnswer;
+      const answer = q.type === "mcq" ? userAnswer : normalizeFillAnswer(userAnswer);
+      const expected = q.type === "mcq" ? String(q.answer) : normalizeFillAnswer(q.answer);
+      return answer.length > 0 && answer === expected;
     });
 
     const total = lesson.quiz.length;
+    const correctCount = correct.filter(Boolean).length;
     const score = Math.round((correctCount / total) * 100);
-    document.getElementById("quizResult").textContent = "점수: " + score + "점 (" + correctCount + "/" + total + ")";
+    quizResult = { correct, correctCount, score };
+    renderQuizFeedback(lesson);
 
     const progress = loadProgress();
     const passed = score >= 80;
@@ -300,14 +326,13 @@
     saveProgress(progress);
     renderNav();
 
-    if (passed) {
-      document.getElementById("quizResult").textContent += " 🎉 통과!";
-    }
   }
 
   resetProgressBtn.addEventListener("click", () => {
     if (confirm("모든 학습 진도를 초기화하시겠습니까? (This will reset all lesson progress.)")) {
       localStorage.removeItem(STORAGE_KEY);
+      quizAnswers = {};
+      quizResult = null;
       renderNav();
       if (currentLessonId) renderLesson();
     }
@@ -332,3 +357,4 @@
 
   init();
 })();
+
