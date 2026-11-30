@@ -498,3 +498,13 @@ body {
   #lessonNav { flex-direction: row; flex-wrap: wrap; }
   .lesson-nav-item { flex: 1 1 140px; }
 }
+
+/* Assessment accessibility */
+.tab-content textarea {width:100%; padding:12px; font:inherit; color:var(--color-text); background:var(--color-surface); border:1px solid var(--color-border); border-radius:10px; resize:vertical;}
+.tab-content audio {max-width:100%; display:block; margin:12px 0;}
+.tab-content audio[hidden] {display:none;}
+.tab-content .btn {min-height:44px; margin:4px;}
+.tab-content .btn:disabled {opacity:.55; cursor:not-allowed;}
+.tab-content details {margin:12px 0;}
+.tab-content summary {cursor:pointer; padding:8px 0;}
+.tab-btn {min-height:44px;}
