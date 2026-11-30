@@ -83,7 +83,7 @@
   }
 
   function selectLesson(id) {
-    KoreanAssessment.leave();
+    if (!KoreanAssessment.leave()) return;
     currentLessonId = id;
     currentTab = "review";
     quizAnswers = {};
@@ -93,7 +93,7 @@
   }
 
   function selectTab(tabId) {
-    KoreanAssessment.leave();
+    if (!KoreanAssessment.leave()) return;
     currentTab = tabId;
     renderLesson();
   }
@@ -338,7 +338,7 @@
 
   resetProgressBtn.addEventListener("click", () => {
     if (confirm("퀴즈 진도와 복습·듣기·쓰기 기록을 초기화하시겠습니까? 녹음은 말하기 탭에서 별도로 삭제하세요. / Reset progress and written practice? Recordings are deleted separately.")) {
-      KoreanAssessment.leave();
+      if (!KoreanAssessment.leave()) return;
       localStorage.removeItem(STORAGE_KEY);
       KoreanAssessment.reset();
       quizAnswers = {};
