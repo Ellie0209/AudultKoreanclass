@@ -1,0 +1,85 @@
+# 실제 검증 결과 — 2026-11-30
+
+검토 브랜치의 파일을 다시 읽어 JavaScript 실행 환경에서 실제 채점·저장 함수를 실행했다. DOM, localStorage, TTS API는 테스트 대역을 사용했다. 실제 마이크/브라우저/IndexedDB 영구 저장/실제 음성 출력은 미검증이다. 운영 배포와 병합을 수행하지 않았다.
+
+- PASS: Current assessment and legacy scripts parse
+- PASS: L1 quiz all correct
+- PASS: L1 quiz all blank
+- PASS: L1 review all correct
+- PASS: L1 review all blank
+- PASS: L1 listening all correct
+- PASS: L1 listening all blank
+- PASS: L1 review incomplete submission blocked
+- PASS: L1 review UI grade and save
+- PASS: L1 listening incomplete submission blocked
+- PASS: L1 Korean speech request
+- PASS: L1 listening UI grade and save
+- PASS: L1 writing reload
+- PASS: L1 insecure recording fallback
+- PASS: L1 timeline 50 minutes
+- PASS: L2 quiz all correct
+- PASS: L2 quiz all blank
+- PASS: L2 review all correct
+- PASS: L2 review all blank
+- PASS: L2 listening all correct
+- PASS: L2 listening all blank
+- PASS: L2 review incomplete submission blocked
+- PASS: L2 review UI grade and save
+- PASS: L2 listening incomplete submission blocked
+- PASS: L2 Korean speech request
+- PASS: L2 listening UI grade and save
+- PASS: L2 writing reload
+- PASS: L2 insecure recording fallback
+- PASS: L2 timeline 50 minutes
+- PASS: L3 quiz all correct
+- PASS: L3 quiz all blank
+- PASS: L3 review all correct
+- PASS: L3 review all blank
+- PASS: L3 listening all correct
+- PASS: L3 listening all blank
+- PASS: L3 review incomplete submission blocked
+- PASS: L3 review UI grade and save
+- PASS: L3 listening incomplete submission blocked
+- PASS: L3 Korean speech request
+- PASS: L3 listening UI grade and save
+- PASS: L3 writing reload
+- PASS: L3 insecure recording fallback
+- PASS: L3 timeline 50 minutes
+- PASS: L4 quiz all correct
+- PASS: L4 quiz all blank
+- PASS: L4 review all correct
+- PASS: L4 review all blank
+- PASS: L4 listening all correct
+- PASS: L4 listening all blank
+- PASS: L4 review incomplete submission blocked
+- PASS: L4 review UI grade and save
+- PASS: L4 listening incomplete submission blocked
+- PASS: L4 Korean speech request
+- PASS: L4 listening UI grade and save
+- PASS: L4 writing reload
+- PASS: L4 insecure recording fallback
+- PASS: L4 timeline 50 minutes
+- PASS: L5 quiz all correct
+- PASS: L5 quiz all blank
+- PASS: L5 review all correct
+- PASS: L5 review all blank
+- PASS: L5 listening all correct
+- PASS: L5 listening all blank
+- PASS: L5 review incomplete submission blocked
+- PASS: L5 review UI grade and save
+- PASS: L5 listening incomplete submission blocked
+- PASS: L5 Korean speech request
+- PASS: L5 listening UI grade and save
+- PASS: L5 writing reload
+- PASS: L5 insecure recording fallback
+- PASS: L5 timeline 50 minutes
+- PASS: Existing progress unchanged after all new assessment UI operations
+- PASS: Reset assessment storage not legacy
+- PASS: Recording filename formats
+- PASS: Legacy app hooks connected
+- PASS: Navigation cancellation checked
+- PASS: Legacy score preservation present
+- PASS: Storage quota failure reported
+- PASS: No deployment workflow changes
+
+합계: 79개 통과. 실기기 테스트 필요: Android Chrome, iOS Safari, PC Chrome/Edge, HTTPS 마이크 권한 허용·거부, 녹음 재생/다운로드/새로고침 후 복원, 한국어 음성 설치 여부와 실제 발음·속도, 접근성 및 모바일 화면. 기존 최고 점수 보존은 코드 확인과 신규 모듈의 저장 분리 검증이며 기존 UI 전체 회귀 테스트는 아니다.
