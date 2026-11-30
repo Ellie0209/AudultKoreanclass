@@ -3,15 +3,19 @@
 
   const STORAGE_KEY = "korean-app-progress-v1";
   const TABS = [
+    { id: "review", label: "복습", labelEn: "Review" },
     { id: "vocab", label: "어휘", labelEn: "Vocabulary" },
     { id: "grammar", label: "문법", labelEn: "Grammar" },
     { id: "dialogue", label: "대화문", labelEn: "Dialogue" },
     { id: "quiz", label: "연습문제", labelEn: "Practice Quiz" },
+    { id: "listening", label: "듣기", labelEn: "Listening" },
+    { id: "writing", label: "쓰기", labelEn: "Writing" },
+    { id: "speaking", label: "말하기·녹음", labelEn: "Speaking" },
   ];
 
   let lessons = [];
   let currentLessonId = null;
-  let currentTab = "vocab";
+  let currentTab = "review";
   let quizAnswers = {};
   let quizResult = null;
 
@@ -75,12 +79,13 @@
   function escapeHtml(str) {
     const div = document.createElement("div");
     div.textContent = str == null ? "" : String(str);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, "&quot;").replace(/\x27/g, "&#39;");
   }
 
   function selectLesson(id) {
+    KoreanAssessment.leave();
     currentLessonId = id;
-    currentTab = "vocab";
+    currentTab = "review";
     quizAnswers = {};
     quizResult = null;
     renderNav();
@@ -88,6 +93,7 @@
   }
 
   function selectTab(tabId) {
+    KoreanAssessment.leave();
     currentTab = tabId;
     renderLesson();
   }
@@ -137,6 +143,7 @@
     else if (currentTab === "grammar") renderGrammarTab(tabContent, lesson);
     else if (currentTab === "dialogue") renderDialogueTab(tabContent, lesson);
     else if (currentTab === "quiz") renderQuizTab(tabContent, lesson);
+    else KoreanAssessment.render(tabContent, lesson, currentTab);
   }
 
   function renderVocabTab(container, lesson) {
@@ -285,7 +292,7 @@
       if (!quizResult) return;
       const isCorrect = quizResult.correct[i];
       questionEl.classList.add(isCorrect ? "correct" : "incorrect");
-      feedbackEl.textContent = isCorrect ? "정답입니다! ✓" : "오답입니다. 정답: " + q.answer;
+      feedbackEl.textContent = (isCorrect ? "정답입니다! ✓" : "오답입니다. 정답: " + q.answer) + " — " + (q.explanation || "");
       feedbackEl.className += isCorrect ? " correct-text" : " incorrect-text";
     });
     document.getElementById("quizResult").textContent = quizResult
@@ -320,7 +327,8 @@
     const progress = loadProgress();
     const passed = score >= 80;
     progress[lesson.id] = {
-      score: score,
+      ...(progress[lesson.id] || {}),
+      score: Math.max(score, Number(progress[lesson.id]?.score) || 0),
       completed: passed || (progress[lesson.id] && progress[lesson.id].completed) || false,
     };
     saveProgress(progress);
@@ -329,8 +337,10 @@
   }
 
   resetProgressBtn.addEventListener("click", () => {
-    if (confirm("모든 학습 진도를 초기화하시겠습니까? (This will reset all lesson progress.)")) {
+    if (confirm("퀴즈 진도와 복습·듣기·쓰기 기록을 초기화하시겠습니까? 녹음은 말하기 탭에서 별도로 삭제하세요. / Reset progress and written practice? Recordings are deleted separately.")) {
+      KoreanAssessment.leave();
       localStorage.removeItem(STORAGE_KEY);
+      KoreanAssessment.reset();
       quizAnswers = {};
       quizResult = null;
       renderNav();
