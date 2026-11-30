@@ -68,7 +68,7 @@ async function dbAction(mode,key,value){const db=await openDB();return new Promi
 });}
 const memory=new Map();let generation=0,active=null,url=null;
 function stopSession(s){if(!s)return;clearTimeout(s.timer);if(s.rec&&s.rec.state!=="inactive"){try{s.rec.stop();}catch{}}s.stream?.getTracks().forEach(t=>t.stop());}
-function leave(){generation++;if(active){active.discard=true;stopSession(active);active=null;}if(url){URL.revokeObjectURL(url);url=null;}root.speechSynthesis?.cancel();}
+function leave(){if(active&&!root.confirm("진행 중인 녹음이 취소됩니다. 이동할까요? / Discard current recording?"))return false;generation++;if(active){active.discard=true;stopSession(active);active=null;}if(url){URL.revokeObjectURL(url);url=null;}root.speechSynthesis?.cancel();return true;}
 function extension(mime){return /mp4|aac/i.test(mime)?"m4a":/ogg/i.test(mime)?"ogg":/wav/i.test(mime)?"wav":"webm";}
 function speaking(container,lesson){
   const task=lesson.speaking, key="lesson-"+lesson.id, token=generation;
@@ -77,7 +77,7 @@ function speaking(container,lesson){
   const msg=status(container),audio=node("audio",null,container);audio.controls=true;audio.hidden=true;
   let blob=null, busy=false, deleted=false;
   const dl=button(container,"녹음 다운로드 / Download",()=>{if(!blob)return;const a=document.createElement("a");a.href=url;a.download=key+"."+extension(blob.type);a.click();});dl.disabled=true;
-  const del=button(container,"녹음 삭제 / Delete",async()=>{if(!root.confirm("녹음을 삭제할까요? / Delete recording?"))return;deleted=true;try{await dbAction("delete",key);memory.delete(key);if(token===generation){show(null);msg.textContent="삭제됨 / Deleted";}}catch{msg.textContent="삭제 실패 / Delete failed";}});del.disabled=true;
+  const del=button(container,"녹음 삭제 / Delete",async()=>{if(!root.confirm("녹음을 삭제할까요? / Delete recording?"))return;deleted=true;try{await dbAction("delete",key);memory.delete(key);if(token===generation){show(null);msg.textContent="삭제됨 / Deleted";}}catch{if(!root.indexedDB){memory.delete(key);show(null);msg.textContent="임시 녹음 삭제 / Temporary recording deleted";}else msg.textContent="삭제 실패 / Delete failed";}});del.disabled=true;
   function show(b){if(token!==generation)return;blob=b;if(url)URL.revokeObjectURL(url);url=b?URL.createObjectURL(b):null;if(url)audio.src=url;else audio.removeAttribute("src");audio.hidden=!b;dl.disabled=del.disabled=!b;}
   const start=button(container,"녹음 시작 / Record",async()=>{
     if(busy||active||token!==generation)return;
@@ -103,7 +103,7 @@ function speaking(container,lesson){
       };
       rec.start();stop.disabled=false;msg.textContent="녹음 중 / Recording";
       s.timer=setTimeout(()=>stopSession(s),(task.seconds+30)*1000);
-    }catch(e){stream?.getTracks().forEach(t=>t.stop());active=null;if(token===generation){busy=false;start.disabled=false;del.disabled=!blob;msg.textContent="마이크 권한 또는 녹음 오류 / Microphone permission or recording error";}}
+    }catch(e){stream?.getTracks().forEach(t=>t.stop());if(token===generation){active=null;}if(token===generation){busy=false;start.disabled=false;del.disabled=!blob;msg.textContent="마이크 권한 또는 녹음 오류 / Microphone permission or recording error";}}
   }); 
   const stop=button(container,"녹음 종료 / Stop",()=>{if(active){stop.disabled=true;msg.textContent="저장 중 / Saving";stopSession(active);}});stop.disabled=true;
   const d=node("details",null,container);node("summary","말하기 예시 / Sample response",d);node("p",task.model,d);
