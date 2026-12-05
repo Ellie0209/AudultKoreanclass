@@ -3,7 +3,6 @@ name: Deploy GitHub Pages
 on:
   push:
     branches:
-      - main
       - claude/korean-teaching-app-89hqw3
     paths:
       - "app/**"
@@ -21,6 +20,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Only the production branch may publish, including manual runs.
+    if: github.ref == 'refs/heads/claude/korean-teaching-app-89hqw3'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
